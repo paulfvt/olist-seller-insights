@@ -4,6 +4,8 @@
 
 Projet de bout en bout sur les données publiques d'[Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (100 000 commandes, 3 095 vendeurs, Brésil 2016-2018) : pipeline de données, modèle de ML évalué sans fuite de données, explications générées par un LLM et **vérifiées automatiquement**, application web. 100 % gratuit : modèles locaux et offre gratuite d'API, aucune carte bancaire.
 
+**▶ [Démo en ligne](https://olist-seller-insights.streamlit.app/)** : sans installation. Si l'application est en veille, cliquer sur le bouton de réveil et patienter un moment.
+
 ![Classement des vendeurs à risque](docs/img/app_classement.jpg)
 
 ## En bref
@@ -15,7 +17,7 @@ Projet de bout en bout sur les données publiques d'[Olist](https://www.kaggle.c
 | **Machine learning** | Prédiction à 90 jours, découpage temporel avec purge, comparée à une règle métier, **y compris quand elle gagne** |
 | **LLM** | Causes et actions pour chaque vendeur à risque ; chaque chiffre et chaque citation est contrôlé : 10/10 réponses valides |
 | **Application** | Streamlit : classement, fiche vendeur, explication avec les avis d'origine, onglet « limites » |
-| **Qualité** | 129 tests (pytest), dont un test anti-fuite de données et un test de l'application complète |
+| **Qualité** | 131 tests (pytest), dont un test anti-fuite de données et un test de l'application complète, aussi sur la base de démo |
 
 ## Le problème
 
@@ -150,10 +152,12 @@ streamlit run app.py                     # http://localhost:8501
 
 Chaque étape est idempotente : la relancer donne le même résultat. Les traductions et les réponses du LLM sont en cache, donc une relance ne refait aucun calcul ni aucun appel déjà fait.
 
+**Démo en ligne** : `python -m olist_insights.demo` extrait de la base complète une petite base versionnée (`demo/olist_demo.duckdb`, 2,4 Mo : tables Gold, scores, explications validées et avis cités). Streamlit Community Cloud lance `demo/streamlit_app.py` avec `demo/requirements.txt`, qui ne contient que les dépendances de l'application (ni torch ni transformers).
+
 ### Tests
 
 ```bash
-pytest                    # 129 tests ; ceux qui lisent la vraie base sont ignorés si elle est absente
+pytest                    # 131 tests ; ceux qui lisent la vraie base sont ignorés si elle est absente
 RUN_SLOW=1 pytest         # + le test qui charge le vrai modèle de traduction
 ```
 
@@ -164,6 +168,7 @@ src/olist_insights/   code du pipeline (un module par étape, chacun lançable a
 app.py                application Streamlit
 tests/                tests unitaires et d'intégration
 reports/              métriques du modèle et évaluations (versionnées)
+demo/                 démo en ligne : point d'entrée, dépendances légères, petite base versionnée
 docs/img/             captures d'écran
 data/                 CSV, base DuckDB, caches (non versionné)
 ```
