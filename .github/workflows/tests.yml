@@ -1,0 +1,54 @@
+# Intégration continue : à chaque push et pull request, les tests tournent sur une machine neuve.
+# Sans les CSV Kaggle ni la base complète, les tests qui en ont besoin sont ignorés (skip) ;
+# la base de démo, elle, est versionnée : l'application est testée de bout en bout dessus.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# un nouveau push annule le run précédent encore en cours sur la même branche
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests (dépendances complètes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Installer les dépendances
+        run: |
+          pip install -r requirements.txt
+          pip install -e .
+      - name: Lancer les tests
+        run: pytest -q
+
+  demo:
+    # Mêmes dépendances que Streamlit Community Cloud : si un module de l'application se met
+    # à importer une bibliothèque lourde absente de demo/requirements.txt, la démo en ligne
+    # casserait. Ce job le détecte avant.
+    name: Démo (dépendances légères)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: demo/requirements.txt
+      - name: Installer les dépendances de la démo seulement
+        run: pip install -r demo/requirements.txt pytest==9.2.0
+      - name: Tester la démo
+        env:
+          PYTHONPATH: src  # comme demo/streamlit_app.py, sans « pip install -e . »
+        run: pytest -q tests/test_demo.py
