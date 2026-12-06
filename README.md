@@ -1,5 +1,7 @@
 # Olist Seller Insights
 
+[![tests](https://github.com/paulfvt/olist-seller-insights/actions/workflows/tests.yml/badge.svg)](https://github.com/paulfvt/olist-seller-insights/actions/workflows/tests.yml)
+
 **Repérer les vendeurs d'une marketplace dont la satisfaction client va chuter, et expliquer pourquoi à partir des avis clients.**
 
 Projet de bout en bout sur les données publiques d'[Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (100 000 commandes, 3 095 vendeurs, Brésil 2016-2018) : pipeline de données, modèle de ML évalué sans fuite de données, explications générées par un LLM et **vérifiées automatiquement**, application web. 100 % gratuit : modèles locaux et offre gratuite d'API, aucune carte bancaire.
@@ -160,6 +162,8 @@ Chaque étape est idempotente : la relancer donne le même résultat. Les traduc
 pytest                    # 131 tests ; ceux qui lisent la vraie base sont ignorés si elle est absente
 RUN_SLOW=1 pytest         # + le test qui charge le vrai modèle de traduction
 ```
+
+Les mêmes tests tournent sur GitHub Actions à chaque push (`.github/workflows/tests.yml`). Un second job n'installe que les dépendances de la démo en ligne, pour vérifier qu'elle ne casse pas.
 
 ## Structure
 
