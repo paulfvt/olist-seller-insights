@@ -5,6 +5,8 @@ Affichage seulement : les requêtes sont dans olist_insights.app_data (testées 
 """
 from __future__ import annotations
 
+import os
+
 import altair as alt
 import pandas as pd
 import streamlit as st
@@ -16,6 +18,9 @@ from olist_insights.explain import PROMPT_VERSION
 st.set_page_config(page_title="Olist · vendeurs à risque", page_icon="📦", layout="wide")
 
 DB_PATH = load_settings().duckdb_path
+# Démo en ligne (demo/streamlit_app.py) : base réduite versionnée, pas de pipeline derrière
+DEMO = os.getenv("OLIST_DEMO") == "1"
+REPO_URL = "https://github.com/paulfvt/olist-seller-insights"
 
 
 # --- Chargement (mis en cache : une requête par vendeur, pas à chaque clic) ------------------
@@ -56,6 +61,9 @@ st.title("📦 Olist · vendeurs dont la satisfaction risque de chuter")
 st.caption("Données publiques Olist (Brésil, 2016-2018). Un modèle classe les vendeurs selon le risque que "
            "≥ 25 % de leurs avis des 90 prochains jours soient à 1-2 étoiles ; un LLM explique les causes "
            "à partir des avis clients traduits.")
+if DEMO:
+    st.info(f"**Démo en ligne** : extrait de la base complète (tables Gold, scores, 10 explications validées). "
+            f"Le pipeline, le modèle et les tests sont sur [GitHub]({REPO_URL}).", icon="ℹ️")
 
 c1, c2, c3, c4 = st.columns(4)
 c1.metric("Vendeurs notés", f"{len(ranking):,}".replace(",", " "))
@@ -164,9 +172,11 @@ with tab_seller:
     st.divider()
     st.markdown("### Explication des causes (LLM)")
     if expl is None:
-        st.info("Pas d'explication validée pour ce vendeur (seul le top 10 du risque a été traité, pour "
-                "rester dans le quota gratuit). Pour la générer :\n\n"
-                f"`python -m olist_insights.explain --seller {seller_id}`")
+        msg = ("Pas d'explication validée pour ce vendeur (seul le top 10 du risque a été traité, pour "
+               "rester dans le quota gratuit de l'API).")
+        if not DEMO:  # en démo, pas de clé API ni de pipeline : la commande ne servirait à rien
+            msg += f" Pour la générer :\n\n`python -m olist_insights.explain --seller {seller_id}`"
+        st.info(msg)
     else:
         e = expl["explanation"]
         st.markdown(e["summary"])

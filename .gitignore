@@ -14,6 +14,8 @@ __pycache__/
 # --- Données : CSV bruts, base DuckDB, caches (traduction, LLM) ---
 data/
 *.duckdb
+# exception : la petite base de la démo en ligne (≈ 2 Mo, données publiques Olist)
+!demo/olist_demo.duckdb
 *.duckdb.wal
 
 # --- Fichiers parasites (copie Windows -> WSL, éditeurs) ---
