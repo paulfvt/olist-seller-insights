@@ -29,22 +29,20 @@ Ce projet y répond avec un score de risque (ML) et une explication en langage n
 ## Architecture
 
 ```mermaid
-flowchart LR
-    A[9 CSV Kaggle] --> B[(Bronze<br/>texte brut)]
-    B --> C[(Silver<br/>typé, nettoyé)]
-    C --> T[Traduction PT→EN<br/>MarianMT local + cache]
-    T --> C
-    C --> G[(Gold<br/>KPI vendeur,<br/>évolution mensuelle)]
-    C --> F[Instantanés<br/>features avant T,<br/>cible après T]
-    F --> M[Modèle de risque<br/>régression logistique]
-    M --> R[(gold.seller_risk)]
-    G --> L[LLM Groq<br/>gpt-oss-120b]
+flowchart TB
+    A[9 CSV Kaggle] --> B[(Bronze : texte brut)]
+    B --> C[(Silver : typé, nettoyé)]
+    C --> T[Traduction PT → EN<br/>MarianMT local + cache]
+    C --> G[(Gold : KPI vendeurs)]
+    C --> M[Modèle de risque<br/>features avant T, cible après T]
+    M --> R[(Scores de risque)]
+    T --> L[LLM Groq gpt-oss-120b]
+    G --> L
     R --> L
-    C --> L
-    L --> V{Validation<br/>schéma, chiffres,<br/>citations}
-    V -- erreurs renvoyées<br/>1 nouvel essai --> L
-    V -- valide --> E[(gold.seller_explanations)]
-    R --> APP[App Streamlit]
+    L --> V{Validation : schéma,<br/>chiffres, citations}
+    V -- erreurs : 1 nouvel essai --> L
+    V -- valide --> E[(Explications)]
+    R --> APP[Application Streamlit]
     G --> APP
     E --> APP
 ```
